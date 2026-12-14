@@ -2,7 +2,7 @@
 slug: data-ai-daily-brief
 displayName: Data AI Daily Brief
 name: data-ai-daily-brief
-version: "5.0.10"
+version: "5.0.11"
 description: >
   Turn any industry into a daily intelligence briefing. An AI agent searches,
   filters, writes, and delivers structured daily briefs to 9 channels — with
@@ -273,7 +273,7 @@ Per `config.json`, push to any of **9 channels** (✅ verified / 📦 community-
 **Global:** 📦 **Slack** (`send_slack.py`), 📦 **Discord** (`send_discord.py`), 📦 **Telegram** (`send_telegram.py`), 📦 **Microsoft Teams** (`send_teams.py`).
 **Universal:** 📦 **Email** (`send_email.py`, SMTP), ✅ **GitHub Pages** (`deploy_github.py`, auto-archives history). **⚠️ Public-exposure warning: deploying to GitHub Pages publishes the generated report to a publicly accessible URL (and auto-archives it in history). Before deploying, confirm with the user that the report content is safe to make public; do not publish drafts containing confidential/unpublished information.**
 
-> **Encoding note (Windows):** under a GBK locale, running the push script directly can raise `UnicodeEncodeError` on emoji output and crash a channel mid-print. Run with `PYTHONIOENCODING=utf-8 python -X utf8 <script>` or add `sys.stdout.reconfigure(encoding='utf-8')` at the top of the entry script. If some channels fail, re-push only the failed channel with `--force` to avoid duplicate sends.
+> **Encoding note (Windows):** under a GBK locale, running the push script directly can raise `UnicodeEncodeError` on emoji output and crash a channel mid-print. Run with `PYTHONIOENCODING=utf-8 python -X utf8 <script>` or add `sys.stdout.reconfigure(encoding='utf-8')` at the top of the entry script. If a channel fails, confirm that delivery did not occur and that the cause is resolved before retrying that channel only. An unconfirmed outcome must not be forced.
 
 ## Hard Rules
 
@@ -301,7 +301,7 @@ Per `config.json`, push to any of **9 channels** (✅ verified / 📦 community-
 | A single source is unavailable | Skip it, continue other searches, note "⚠️ {source} unreachable" |
 | All candidates fail review | Output the review detail, do not push, await user decision |
 | Candidates severely insufficient (A–D total < 5) | Expand search first; if still short, demote borderline items to E (tagged 【Demoted】); if still short, report and pause for user decision |
-| Push fails (webhook timeout / 403) | Retry once; if it still fails, save files to workspace and notify user to push manually |
+| Push times out or returns 403 | A timeout can mean delivery succeeded; reconcile the named channel before replay and retry only if non-delivery is confirmed. Treat 403 as a permission failure and save the payload without retrying |
 | Config missing | Generate defaults via `scripts/init_config.py`, then continue |
 | HTML template missing | Generate Markdown only, skip HTML, state so in output |
 | File detection with non-ASCII (e.g. Chinese) filenames | Use Python os.path.exists / os.path.getsize or the file-search tool; never use `find` or `ls -la`, since Windows find.exe misreports Chinese paths and yields false "file missing" results |
